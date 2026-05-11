@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BASA - Travel & Subsistence Requisition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+  :root{
+    --gold:#C9A227;
+    --gold-light:#E6C65A;
+    --olive:#556B2F;
+    --olive-dark:#3D4F22;
+    --bg:#FAF7EC;
+    --text:#2C2C2C;
+    --border:#C9A227;
+    --error:#B33A3A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'NewsGoth BT', 'Segoe UI', Tahoma, Verdana, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:10px;
+    line-height:1.4;
+  }
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 4px 14px rgba(85,107,47,.15);
+    overflow:hidden;
+    border-top:6px solid var(--gold);
+  }
+  header{
+    background:linear-gradient(135deg,var(--olive),var(--olive-dark));
+    color:#fff;
+    padding:20px;
+    text-align:center;
+    word-break:break-word;
+  }
+  .header-logo{
+    max-width:120px;
+    height:auto;
+    object-fit:contain;
+  }
+  header h1{
+    font-size:1.4rem;
+    font-weight:600;
+    margin:0;
+  }
+  form{padding:20px;}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:15px;
+    margin-bottom:20px;
+  }
+  .field label{
+    display:block;
+    font-weight:600;
+    margin-bottom:5px;
+    color:var(--olive-dark);
+    font-size:.92rem;
+  }
+  input,select,textarea{
+    width:100%;
+    padding:10px;
+    border:1.5px solid #ddd;
+    border-radius:6px;
+    font-size:1rem;
+    font-family:inherit;
+    transition:border-color .2s;
+    background:#fff;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,162,39,.15);
+  }
+  input:invalid,select:invalid,textarea:invalid{
+    border-color:var(--error);
+  }
+  /* Prevent zoom on iOS input focus */
+  @supports (-webkit-touch-callout: none) {
+    input,select,textarea{font-size:16px;}
+  }
+  .error-message{
+    color:var(--error);
+    font-size:.8rem;
+    margin-top:3px;
+    display:none;
+  }
+  .field.error .error-message{display:block;}
+  .field.error input,
+  .field.error select,
+  .field.error textarea{
+    border-color:var(--error);
+    background-color:rgba(179,58,58,.05);
+  }
+  .tooltip{
+    position:relative;
+    display:inline-block;
+  }
+  .tooltip .tooltip-text{
+    visibility:hidden;
+    width:200px;
+    background-color:var(--olive-dark);
+    color:#fff;
+    text-align:center;
+    border-radius:6px;
+    padding:5px 10px;
+    position:absolute;
+    z-index:1;
+    bottom:125%;
+    left:50%;
+    margin-left:-100px;
+    opacity:0;
+    transition:opacity 0.3s;
+    font-size:.8rem;
+  }
+  .tooltip:hover .tooltip-text{
+    visibility:visible;
+    opacity:1;
+  }
+  h2{
+    color:var(--olive-dark);
+    border-bottom:2px solid var(--gold);
+    padding-bottom:6px;
+    margin:25px 0 15px;
+    font-size:1.1rem;
+  }
+  .table-wrap{overflow-x:auto;margin-bottom:15px;}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:760px;
+    font-size:.9rem;
+  }
+  th{
+    background:var(--olive);
+    color:#fff;
+    padding:8px 6px;
+    text-align:left;
+    font-weight:600;
+    font-size:.82rem;
+  }
+  td{
+    padding:4px;
+    border-bottom:1px solid #eee;
+  }
+  td input{
+    padding:7px;
+    border:1px solid #ddd;
+    border-radius:4px;
+    font-size:.9rem;
+  }
+  td .auto{background:#FFF8E1;}
+  .row-actions{text-align:center;}
+  .row-actions button{
+    min-width:44px;
+    min-height:44px;
+  }
+  .btn{
+    background:var(--gold);
+    color:var(--olive-dark);
+    border:none;
+    padding:11px 22px;
+    border-radius:6px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:.95rem;
+    transition:all .2s;
+    min-height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    touch-action:manipulation;
+  }
+  .btn:hover{background:var(--gold-light);transform:translateY(-1px);}
+  .btn.olive{background:var(--olive);color:#fff;}
+  .btn.olive:hover{background:var(--olive-dark);}
+  .btn.outline{background:transparent;border:2px solid var(--olive);color:var(--olive);}
+  .btn.outline:hover{background:var(--olive);color:#fff;}
+  .btn.danger{background:transparent;color:var(--error);border:1px solid var(--error);padding:5px 10px;font-size:.8rem;}
+  .btn.danger:hover{background:var(--error);color:#fff;}
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+    padding-top:20px;
+    border-top:2px dashed var(--gold);
+  }
+  .saved-trips-list{
+    background:#f5f5f5;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:15px;
+    margin:15px 0;
+  }
+  .saved-trip-item{
+    background:#fff;
+    border-left:4px solid var(--gold);
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:4px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .saved-trip-info{
+    flex:1;
+  }
+  .saved-trip-info strong{
+    color:var(--olive-dark);
+  }
+  .saved-trip-actions{
+    display:flex;
+    gap:5px;
+  }
+  .saved-trip-actions button{
+    padding:5px 10px;
+    font-size:.8rem;
+  }
+  .totals{
+    background:linear-gradient(135deg,#FFF8E1,#FAF7EC);
+    border:1.5px solid var(--gold);
+    border-radius:8px;
+    padding:15px;
+    margin:15px 0;
+  }
+  .totals .row{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    font-size:1rem;
+  }
+  .totals .row.final{
+    border-top:2px solid var(--gold);
+    margin-top:8px;
+    padding-top:10px;
+    font-weight:700;
+    font-size:1.15rem;
+    color:var(--olive-dark);
+  }
+  .declaration{
+    background:#F4F1E1;
+    border-left:4px solid var(--gold);
+    padding:12px;
+    margin:15px 0;
+    font-style:italic;
+    font-size:.9rem;
+  }
+  .signature-pad{
+    border:1.5px dashed var(--gold);
+    border-radius:6px;
+    background:#fff;
+    width:100%;
+    height:130px;
+    cursor:crosshair;
+    touch-action:none;
+  }
+  .modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+  }
+  .modal.show{display:flex;}
+  .modal-content{
+    background:#fff;
+    padding:25px;
+    border-radius:10px;
+    max-width:500px;
+    width:100%;
+    max-height:90vh;
+    overflow-y:auto;
+    border-top:5px solid var(--gold);
+  }
+  .modal-content h3{color:var(--olive-dark);margin-bottom:12px;}
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--olive);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:25px;
+    box-shadow:0 4px 12px rgba(0,0,0,.2);
+    z-index:2000;
+    display:none;
+  }
+  .toast.show{display:block;animation:fade .3s;}
+  @keyframes fade{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+  
+  @media(max-width:480px){
+    body{padding:5px;}
+    .container{border-radius:8px;}
+    header{padding:12px 8px;}
+    .header-logo{max-width:80px;}
+    header h1{font-size:.9rem;margin-top:8px;}
+    header > div{gap:10px;}
+    form{padding:12px;}
+    .grid{grid-template-columns:1fr;gap:10px;margin-bottom:15px;}
+    .field label{font-size:.85rem;margin-bottom:3px;font-weight:500;}
+    input,select,textarea{padding:8px;font-size:16px;border-radius:4px;}
+    td input{padding:6px;font-size:.8rem;}
+    h2{font-size:.95rem;padding-bottom:4px;margin:15px 0 10px;}
+    .btn{padding:10px 16px;font-size:.9rem;border-radius:4px;}
+    .actions,.saved-trip-actions{flex-direction:column;}
+    .actions .btn, .actions button{width:100%;margin-bottom:5px;}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    table{font-size:.75rem;min-width:100%;}
+    th,td{padding:3px 2px;}
+    td .auto{background:#FFF8E1;}
+    .totals{padding:10px;margin:10px 0;border-radius:6px;}
+    .totals .row{padding:5px 0;font-size:.9rem;}
+    .totals .row.final{font-size:1rem;}
+    .declaration{padding:10px;margin:10px 0;font-size:.85rem;}
+    .signature-pad{height:100px;border-radius:4px;}
+    .modal-content{padding:15px;border-radius:8px;max-width:95vw;}
+    #savedTripsAlert{padding:10px;margin-bottom:10px;font-size:.9rem;}
+    .saved-trip-item{padding:8px;margin-bottom:6px;flex-direction:column;align-items:flex-start;}
+    .saved-trip-actions{margin-top:8px;width:100%;display:flex;gap:5px;}
+    .saved-trip-actions button{flex:1;font-size:.75rem;padding:4px 8px;}
+    .tooltip .tooltip-text{width:150px;font-size:.75rem;padding:4px 8px;}
+    #savedTripsAlert strong{display:block;margin-bottom:5px;}
+  }
+  
+  @media(max-width:600px){
+    header h1{font-size:1.1rem;}
+    .header-logo{max-width:100px;}
+    .actions{flex-direction:column;}
+    .actions .btn{width:100%;}
+    .table-wrap{overflow-x:auto;font-size:.85rem;}
+    .grid{grid-template-columns:1fr;}
+  }
+
+/* ===== BASA Portal Navigation Menu ===== */
+.basa-portal-nav-wrap{max-width:1120px;margin:0 auto 16px;position:sticky;top:8px;z-index:9999;font-family:'NewsGoth BT','Segoe UI',Tahoma,Verdana,sans-serif;}
+.basa-portal-nav{background:linear-gradient(135deg,#556B2F,#3D4F22);color:#fff;border-top:5px solid #C9A227;border-radius:16px;box-shadow:0 10px 30px rgba(61,79,34,.24);overflow:hidden;}
+.basa-portal-nav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;}
+.basa-portal-brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;}
+.basa-portal-brand-badge{width:35px;height:35px;border-radius:10px;background:#C9A227;color:#3D4F22;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.basa-portal-brand small{display:block;font-weight:600;opacity:.82;font-size:.74rem;margin-top:1px;}
+.basa-menu-toggle{display:none;background:#C9A227;color:#3D4F22;border:0;border-radius:9px;padding:9px 12px;font-weight:900;cursor:pointer;font-family:inherit;}
+.basa-portal-links{display:flex;align-items:center;gap:6px;padding:0 12px 12px;flex-wrap:wrap;}
+.basa-portal-links a,.basa-portal-links button{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 11px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.basa-portal-links a:hover,.basa-portal-links button:hover{background:#C9A227;color:#3D4F22;border-color:#C9A227;transform:translateY(-1px);}
+.basa-portal-links a.active{background:#C9A227;color:#3D4F22;border-color:#C9A227;}
+.basa-portal-links a.locked{pointer-events:none;opacity:.48;filter:grayscale(1);}
+.basa-nav-status{margin-left:auto;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px 10px;border-radius:999px;}
+@media(max-width:760px){.basa-portal-nav-wrap{top:0;margin-bottom:10px}.basa-menu-toggle{display:inline-flex}.basa-portal-links{display:none;flex-direction:column;align-items:stretch;padding:0 12px 12px}.basa-portal-links.open{display:flex}.basa-portal-links a,.basa-portal-links button{border-radius:10px;justify-content:flex-start}.basa-nav-status{margin-left:0;text-align:center;justify-content:center}.basa-portal-brand small{font-size:.68rem}}
+
+</style>
+</head>
+<body>
+
+<!-- ===== BASA Portal Navigation Menu ===== -->
+<div class="basa-portal-nav-wrap" id="basaPortalNavWrap">
+  <nav class="basa-portal-nav" aria-label="BASA portal navigation">
+    <div class="basa-portal-nav-head">
+      <div class="basa-portal-brand"><span class="basa-portal-brand-badge">B</span><span>BASA Forms Portal<small>Secure internal navigation menu</small></span></div>
+      <button type="button" class="basa-menu-toggle" id="basaMenuToggle" aria-expanded="false">☰ Menu</button>
+    </div>
+    <div class="basa-portal-links" id="basaPortalLinks">
+        <a class="" href="BASA_Landing_Page.html">🏠 Portal Home</a>
+        <a class="" href="BASA_Grade9_Subject_Choice.html" data-requires-auth="1">🎓 Grade 9 Subject Choice</a>
+        <a class="" href="Requisition_Form.html" data-requires-auth="1">🧾 Goods / Service Order Form</a>
+        <a class="" href="Teacher_Absence_Leave_Tracker.html" data-requires-auth="1">📋 Absence & Leave Tracker</a>
+        <a class="active" href="Travel_Claim_Form.html" data-requires-auth="1">🚗 Travel Claim Form</a>
+        <button type="button" id="basaLogoutBtn">🔒 Log out</button>
+        <span class="basa-nav-status" id="basaNavStatus">Checking access...</span>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){
+  var requireAuth = true;
+  var verifiedEmail = sessionStorage.getItem('basaPortalVerifiedEmail');
+  var isVerified = !!verifiedEmail;
+  var status = document.getElementById('basaNavStatus');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-requires-auth="1"]'));
+  function updateMenuState(){
+    verifiedEmail = sessionStorage.getItem('basaPortalVerifiedEmail');
+    isVerified = !!verifiedEmail;
+    links.forEach(function(a){ a.classList.toggle('locked', !isVerified); });
+    if(status) status.textContent = isVerified ? ('Access: ' + verifiedEmail) : 'Access locked';
+  }
+  updateMenuState();
+  if(requireAuth && !isVerified){
+    window.location.href = 'BASA_Landing_Page.html';
+    return;
+  }
+  var toggle = document.getElementById('basaMenuToggle');
+  var menu = document.getElementById('basaPortalLinks');
+  if(toggle && menu){
+    toggle.addEventListener('click', function(){
+      var open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  var logout = document.getElementById('basaLogoutBtn');
+  if(logout){
+    logout.addEventListener('click', function(){
+      sessionStorage.removeItem('basaPortalVerifiedEmail');
+      sessionStorage.removeItem('basaPortalVerifiedAt');
+      updateMenuState();
+      window.location.href = 'BASA_Landing_Page.html';
+    });
+  }
+  window.addEventListener('storage', updateMenuState);
+})();
+</script>
+<!-- ===== End BASA Portal Navigation Menu ===== -->
+
+<div style="padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; background:#f8f6ef; border-bottom:1px solid #e3d99a;">
+  <a href="BASA_Landing_Page.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🏠 Portal Home</a>
+  <a href="BASA_Grade9_Subject_Choice.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🎓 Grade 9 Subject Choice</a>
+  <a href="Requisition_Form.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🧾 Goods / Service Order</a>
+  <a href="Teacher_Absence_Leave_Tracker.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">📋 Absence & Leave Tracker</a>
+  <a href="Travel_Claim_Form.html" style="padding:10px 14px; background:#556B2F; border:1px solid #556B2F; border-radius:10px; color:#fff; text-decoration:none; font-weight:700;">🚗 Travel Claim Form</a>
+</div>
+
+<div class="container">
+  <header>
+    <div style="display:flex; align-items:center; justify-content:center; gap:15px; flex-wrap:wrap;">
+      <img src="logo.png" alt="BASA Schools Logo" class="header-logo">
+      <div>
+        <h1>Travel & Subsistence Requisition Form</h1>
+      </div>
+    </div>
+  </header>
+
+  <form id="travelForm" onsubmit="return false;">
+
+    <div class="grid">
+      <div class="field">
+        <label for="schoolName">School Name * <span class="tooltip">?<span class="tooltip-text">Select the school you are submitting this requisition for.</span></span></label>
+        <select id="schoolName" required>
+          <option value="">-- Select School --</option>
+          <option>BASA Tutorial Institute (Protea Glen)</option>
+          <option>BASA Protea Glen Combined School</option>
+          <option>BASA Tutorial Institute (Riversands)</option>
+          <option>BASA Head Office</option>
+        </select>
+        <div class="error-message">Please select a school.</div>
+      </div>
+      <div class="field">
+        <label for="formDate">Date * <span class="tooltip">?<span class="tooltip-text">The date you are submitting this form.</span></span></label>
+        <input type="date" id="formDate" required />
+        <div class="error-message">Please select a valid date.</div>
+      </div>
+      <div class="field">
+        <label for="staffMember">Request By / Staff Member * <span class="tooltip">?<span class="tooltip-text">Your full name as it appears in BASA records.</span></span></label>
+        <input type="text" id="staffMember" required placeholder="Full name" />
+        <div class="error-message">Please enter your full name.</div>
+      </div>
+      <div class="field">
+        <label for="department">Department * <span class="tooltip">?<span class="tooltip-text">The department you work in (e.g., Administration, Teaching).</span></span></label>
+        <input type="text" id="department" required placeholder="e.g. Administration" />
+        <div class="error-message">Please enter your department.</div>
+      </div>
+      <div class="field">
+        <label for="staffEmail">Your Email * <span class="tooltip">?<span class="tooltip-text">Your BASA email address (must end with @basamanco.co.za or similar).</span></span></label>
+        <input type="email" id="staffEmail" required placeholder="name@basamanco.co.za" />
+        <div class="error-message">Please enter a valid BASA email address.</div>
+      </div>
+      <div class="field">
+        <label for="supervisorEmail">Supervisor Email * <span class="tooltip">?<span class="tooltip-text">Your supervisor's BASA email address.</span></span></label>
+        <input type="email" id="supervisorEmail" required placeholder="supervisor@basa..." />
+        <div class="error-message">Please enter a valid BASA email address.</div>
+      </div>
+    </div>
+
+    <h2>Trip Details <span class="tooltip">?<span class="tooltip-text">Add details for each business trip. Business kms = Total kms - Private kms. Only business kms are reimbursed. Click 'Save Trip' to save each day's mileage before entering more.</span></span></h2>
+    
+    <div id="savedTripsAlert" style="display:none; background:#E8F5E9; border:1px solid #4CAF50; border-radius:6px; padding:12px; margin-bottom:15px; color:#2E7D32;">
+      <strong>✓ Saved Trips:</strong> <span id="savedTripsCount">0</span> trip(s) saved. You can continue adding more.
+    </div>
+    
+    <div class="table-wrap">
+      <table id="tripTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start km</th>
+            <th>End km</th>
+            <th>Total (A)</th>
+            <th>Private (B)</th>
+            <th>Business (A-B)</th>
+            <th>Reason for Travel</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tripBody"></tbody>
+      </table>
+    </div>
+    
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+      <button type="button" class="btn olive" onclick="saveCurrentTrip()">💾 Save Trip</button>
+      <button type="button" class="btn" onclick="addRow()">+ Add Another Day</button>
+      <button type="button" class="btn outline" onclick="viewSavedTrips()">👁️ View Saved</button>
+      <button type="button" class="btn danger" onclick="clearAllTrips()">🗑️ Clear All</button>
+    </div>
+
+    <div class="totals">
+      <div class="row"><span>Total Work kms Travelled (C):</span><span id="totalKms">0.00</span></div>
+      <div class="row"><span>Rate per km (D):</span><span>R 4.95</span></div>
+      <div class="row final"><span>Total Amount Claim (C × D):</span><span id="totalAmount">R 0.00</span></div>
+    </div>
+
+    <h2>Banking Details</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="bankInst">Payee Bank Institution * <span class="tooltip">?<span class="tooltip-text">Select your bank from the list. If your bank is not listed, choose 'Other'.</span></span></label>
+        <select id="bankInst" required>
+          <option value="">-- Select Bank --</option>
+          <option value="Absa Bank">Absa Bank</option>
+          <option value="Capitec Bank">Capitec Bank</option>
+          <option value="Discovery Bank">Discovery Bank</option>
+          <option value="First National Bank (FNB)">First National Bank (FNB)</option>
+          <option value="Nedbank">Nedbank</option>
+          <option value="Standard Bank">Standard Bank</option>
+          <option value="Investec Bank">Investec Bank</option>
+          <option value="African Bank">African Bank</option>
+          <option value="Bidvest Bank">Bidvest Bank</option>
+          <option value="Sasfin Bank">Sasfin Bank</option>
+          <option value="Other">Other (please specify below)</option>
+        </select>
+        <div class="error-message">Please select your bank.</div>
+      </div>
+      <div class="field">
+        <label for="accNo">Account Number * <span class="tooltip">?<span class="tooltip-text">Your bank account number for reimbursement.</span></span></label>
+        <input type="text" id="accNo" required pattern="[0-9]+" placeholder="Account number" />
+        <div class="error-message">Please enter a valid account number (numbers only).</div>
+      </div>
+      <div class="field" id="otherBankField" style="display:none; grid-column: 1 / -1;">
+        <label for="otherBank">Specify Other Bank *</label>
+        <input type="text" id="otherBank" placeholder="Enter bank name" />
+        <div class="error-message">Please specify the bank name.</div>
+      </div>
+    </div>
+
+    <div class="declaration">
+      <strong>Declaration:</strong> I hereby certify that the information provided is correct,
+      and any falsification in this regard may form grounds for disciplinary action.
+    </div>
+
+    <h2>Employee Signature</h2>
+    <canvas id="sigPad" class="signature-pad"></canvas>
+    <div style="margin-top:8px;">
+      <button type="button" class="btn outline" onclick="clearSignature()">Clear Signature</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" id="generateBtn" onclick="generatePDF(false)">📄 Generate / Download PDF</button>
+      <button type="button" class="btn olive" id="submitBtn" onclick="submitToSupervisor()">📧 Send to Supervisor</button>
+      <button type="button" class="btn outline" onclick="resetForm()">↻ Reset Form</button>
+    </div>
+  </form>
+</div>
+
+<!-- Submit modal -->
+<div id="submitModal" class="modal">
+  <div class="modal-content">
+    <h3>Submit to Supervisor</h3>
+    <p style="margin-bottom:12px;">Your form is being sent to your supervisor.</p>
+    <p style="font-size:.85rem;color:#666;margin-bottom:15px;">You will receive a confirmation once sent successfully.</p>
+    <button class="btn olive" onclick="closeModal()">OK, Got it</button>
+  </div>
+</div>
+
+<!-- Saved Trips Modal -->
+<div id="savedTripsModal" class="modal">
+  <div class="modal-content" style="max-width:600px;">
+    <h3>Saved Trips</h3>
+    <div id="savedTripsContent" style="max-height:400px; overflow-y:auto;"></div>
+    <button class="btn olive" onclick="closeSavedTripsModal()" style="margin-top:15px; width:100%;">Close</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const RATE = 4.95;
+const ALLOWED_DOMAINS = ['basamanco.co.za','basatutorial.co.za','basaproteaprimary.co.za','basacombined.co.za'];
+
+// Initialize EmailJS (You'll need to replace these with your actual EmailJS credentials)
+// 1. Sign up at https://www.emailjs.com/
+// 2. Create a service (Gmail, Outlook, etc.)
+// 3. Create an email template with variables: {{to_email}}, {{from_email}}, {{subject}}, {{staff_name}}, {{school_name}}, {{submission_date}}, {{total_amount}}, {{pdf_attachment}}, {{pdf_filename}}
+// 4. Replace the placeholders below with your actual IDs
+emailjs.init("YOUR_PUBLIC_KEY"); // Replace with your EmailJS public key
+
+// Initial date
+document.getElementById('formDate').valueAsDate = new Date();
+
+// Bank selection handler
+document.getElementById('bankInst').addEventListener('change', function() {
+  const otherField = document.getElementById('otherBankField');
+  const otherInput = document.getElementById('otherBank');
+  if (this.value === 'Other') {
+    otherField.style.display = 'block';
+    otherInput.required = true;
+  } else {
+    otherField.style.display = 'none';
+    otherInput.required = false;
+    otherInput.value = '';
+  }
+});
+
+/* ---------- Trip Rows ---------- */
+function addRow(){
+  const tbody = document.getElementById('tripBody');
+  const tr = document.createElement('tr');
+  const today = new Date().toISOString().split('T')[0];
+  tr.innerHTML = `
+    <td><input type="date" class="t-date" max="${today}" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.1" class="t-start" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.1" class="t-end" oninput="calcRow(this)"></td>
+    <td><input type="number" class="t-total auto" readonly></td>
+    <td><input type="number" min="0" step="0.1" class="t-private" value="0" oninput="calcRow(this)"></td>
+    <td><input type="number" class="t-business auto" readonly></td>
+    <td><input type="text" class="t-reason" placeholder="Reason"></td>
+    <td class="row-actions"><button type="button" class="btn danger" onclick="removeRow(this)">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function removeRow(btn){
+  btn.closest('tr').remove();
+  recalcTotals();
+}
+
+function calcRow(input){
+  const tr = input.closest('tr');
+  const start = parseFloat(tr.querySelector('.t-start').value) || 0;
+  const end = parseFloat(tr.querySelector('.t-end').value) || 0;
+  const priv = parseFloat(tr.querySelector('.t-private').value) || 0;
+  const total = Math.max(0, end - start);
+  const business = Math.max(0, total - priv);
+  tr.querySelector('.t-total').value = total.toFixed(2);
+  tr.querySelector('.t-business').value = business.toFixed(2);
+  recalcTotals();
+}
+
+function recalcTotals(){
+  let total = 0;
+  document.querySelectorAll('.t-business').forEach(i=>{
+    total += parseFloat(i.value)||0;
+  });
+  document.getElementById('totalKms').textContent = total.toFixed(2);
+  document.getElementById('totalAmount').textContent = 'R ' + (total*RATE).toFixed(2);
+}
+
+// Initial 3 rows
+for(let i=0;i<3;i++) addRow();
+
+// Load saved trips on page load
+loadSavedTrips();
+
+/* ---------- Signature ---------- */
+const canvas = document.getElementById('sigPad');
+const ctx = canvas.getContext('2d');
+let drawing=false, hasSig=false;
+
+function resizeCanvas(){
+  const data = canvas.toDataURL();
+  const ratio = window.devicePixelRatio||1;
+  canvas.width = canvas.offsetWidth * ratio;
+  canvas.height = canvas.offsetHeight * ratio;
+  ctx.scale(ratio,ratio);
+  ctx.lineWidth=2;
+  ctx.lineCap='round';
+  ctx.strokeStyle='#3D4F22';
+}
+window.addEventListener('load',resizeCanvas);
+window.addEventListener('resize',resizeCanvas);
+
+function getPos(e){
+  const r = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const x = clientX - r.left;
+  const y = clientY - r.top;
+  return {x,y};
+}
+function startDraw(e){drawing=true;hasSig=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault();}
+function draw(e){if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault();}
+function endDraw(){drawing=false;}
+
+canvas.addEventListener('mousedown',startDraw);
+canvas.addEventListener('mousemove',draw);
+canvas.addEventListener('mouseup',endDraw);
+canvas.addEventListener('mouseleave',endDraw);
+canvas.addEventListener('touchstart',startDraw,{passive:false});
+canvas.addEventListener('touchmove',draw,{passive:false});
+canvas.addEventListener('touchend',endDraw);
+canvas.addEventListener('touchcancel',endDraw);
+
+function clearSignature(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hasSig=false;
+}
+
+/* ---------- Validation ---------- */
+function validateEmailDomain(email){
+  if(!email) return false;
+  const dom = email.split('@')[1]?.toLowerCase();
+  return ALLOWED_DOMAINS.includes(dom);
+}
+
+function validateForm(){
+  let isValid = true;
+  const required = ['schoolName','formDate','staffMember','department','staffEmail','supervisorEmail','bankInst','accNo'];
+  for(const id of required){
+    const el = document.getElementById(id);
+    const field = el.closest('.field');
+    if(!el.value.trim()){
+      field.classList.add('error');
+      if(isValid) el.focus();
+      isValid = false;
+    } else {
+      field.classList.remove('error');
+    }
+  }
+  
+  // Check other bank if selected
+  const bankSelect = document.getElementById('bankInst');
+  const otherInput = document.getElementById('otherBank');
+  if (bankSelect.value === 'Other' && !otherInput.value.trim()) {
+    document.getElementById('otherBankField').classList.add('error');
+    if(isValid) otherInput.focus();
+    isValid = false;
+  } else {
+    document.getElementById('otherBankField').classList.remove('error');
+  }
+  
+  if(isValid){
+    const sEmail = document.getElementById('staffEmail').value;
+    const supEmail = document.getElementById('supervisorEmail').value;
+    if(!validateEmailDomain(sEmail)){
+      document.getElementById('staffEmail').closest('.field').classList.add('error');
+      showToast('Your email must use a BASA domain (e.g. @basamanco.co.za)', true);
+      isValid = false;
+    } else {
+      document.getElementById('staffEmail').closest('.field').classList.remove('error');
+    }
+    if(!validateEmailDomain(supEmail)){
+      document.getElementById('supervisorEmail').closest('.field').classList.add('error');
+      showToast('Supervisor email must use a BASA domain', true);
+      isValid = false;
+    } else {
+      document.getElementById('supervisorEmail').closest('.field').classList.remove('error');
+    }
+  }
+  // At least one trip row with business kms
+  let any=false;
+  document.querySelectorAll('.t-business').forEach(i=>{if((parseFloat(i.value)||0)>0)any=true;});
+  
+  // Also check saved trips
+  const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  if(savedTrips.length === 0 && !any){
+    showToast('Please add and save at least one trip with business kilometres', true);
+    isValid = false;
+  }
+  if(!hasSig){
+    showToast('Please sign the form before submitting', true);
+    isValid = false;
+  }
+  return isValid;
+}
+
+/* ---------- Toast ---------- */
+function showToast(msg, isError){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? '#B33A3A' : '#556B2F';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ---------- PDF ---------- */
+async function generatePDF(returnBlob){
+  if(!validateForm()) return null;
+
+  const btn = document.getElementById('generateBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '⏳ Generating PDF...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const pageW = doc.internal.pageSize.getWidth();
+
+    // Header bar (olive)
+    doc.setFillColor(85,107,47);
+    doc.rect(0,0,pageW,28,'F');
+    doc.setFillColor(201,162,39);
+    doc.rect(0,28,pageW,2,'F');
+
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica','bold');
+    doc.text('BASA Schools',15,15);
+    doc.setFontSize(13);
+    doc.text('Travel & Subsistence Requisition',15,22);
+
+    doc.setTextColor(40,40,40);
+
+    // Details
+    let y=40;
+    doc.setFontSize(10);
+    doc.setFont('helvetica','bold');
+    const details = [
+      ['School Name:', document.getElementById('schoolName').value],
+      ['Date:', document.getElementById('formDate').value],
+      ['Request By:', document.getElementById('staffMember').value],
+      ['Department:', document.getElementById('department').value],
+      ['Staff Email:', document.getElementById('staffEmail').value],
+    ];
+    details.forEach(([l,v])=>{
+      doc.setFont('helvetica','bold');
+      doc.text(l,15,y);
+      doc.setFont('helvetica','normal');
+      doc.text(String(v),55,y);
+      y+=6;
+    });
+
+    // Table
+    const rows = [];
+    
+    // Add current rows
+    document.querySelectorAll('#tripBody tr').forEach(tr=>{
+      const date = tr.querySelector('.t-date').value;
+      const start = tr.querySelector('.t-start').value;
+      const end = tr.querySelector('.t-end').value;
+      const total = tr.querySelector('.t-total').value;
+      const priv = tr.querySelector('.t-private').value;
+      const bus = tr.querySelector('.t-business').value;
+      const reason = tr.querySelector('.t-reason').value;
+      if(date||start||end||reason){
+        rows.push([date,start,end,total,'('+priv+')',bus,reason]);
+      }
+    });
+    
+    // Add saved trips
+    const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+    savedTrips.forEach(trip => {
+      const start = parseFloat(trip.start) || 0;
+      const end = parseFloat(trip.end) || 0;
+      const priv = parseFloat(trip.priv) || 0;
+      const tripTotal = Math.max(0, end - start);
+      const business = Math.max(0, tripTotal - priv);
+      if(trip.date||trip.start||trip.end||trip.reason){
+        rows.push([trip.date, trip.start, trip.end, tripTotal.toFixed(2), '('+priv+')', business.toFixed(2), trip.reason]);
+      }
+    });
+
+    doc.autoTable({
+      startY: y+3,
+      head:[['Date','Start km','End km','Total (A)','Private (B)','Business (A-B)','Reason']],
+      body: rows,
+      theme:'grid',
+      headStyles:{fillColor:[85,107,47],textColor:255,fontSize:9},
+      bodyStyles:{fontSize:9},
+      columnStyles:{6:{cellWidth:50}},
+      margin:{left:15,right:15}
+    });
+
+    let afterY = doc.lastAutoTable.finalY + 6;
+    const totalKms = document.getElementById('totalKms').textContent;
+    const totalAmt = document.getElementById('totalAmount').textContent;
+
+    doc.setFillColor(255,248,225);
+    doc.setDrawColor(201,162,39);
+    doc.rect(15,afterY,pageW-30,22,'FD');
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text(`Total Work kms Travelled (C): ${totalKms}`,20,afterY+7);
+    doc.text(`Rate per km (D): R 4.95`,20,afterY+13);
+    doc.setTextColor(85,107,47);
+    doc.setFontSize(11);
+    doc.text(`Total Amount Claim: ${totalAmt}`,20,afterY+19);
+    doc.setTextColor(40,40,40);
+
+    afterY += 30;
+    doc.setFontSize(10);
+    doc.setFont('helvetica','bold');
+    doc.text('Banking Details',15,afterY);
+    afterY+=6;
+    doc.setFont('helvetica','normal');
+    let bankName = document.getElementById('bankInst').value;
+    if (bankName === 'Other') {
+      bankName = document.getElementById('otherBank').value || 'Other';
+    }
+    doc.text(`Bank: ${bankName}`,15,afterY);
+    doc.text(`Account No: ${document.getElementById('accNo').value}`,110,afterY);
+    afterY+=8;
+
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(8);
+    const decl = doc.splitTextToSize('Declaration: I hereby certify that the information provided is correct, and any falsification in this regard may form grounds for disciplinary action.', pageW-30);
+    doc.text(decl,15,afterY);
+    afterY += decl.length*4 + 4;
+
+    // Signature
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text('Employee Signature:',15,afterY);
+    const sigImg = canvas.toDataURL('image/png');
+    doc.addImage(sigImg,'PNG',15,afterY+2,60,20);
+    doc.line(15,afterY+24,80,afterY+24);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.text(document.getElementById('staffMember').value,15,afterY+28);
+
+    // Approval area
+    afterY += 35;
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.setTextColor(85,107,47);
+    doc.text('APPROVAL',15,afterY);
+    doc.setTextColor(40,40,40);
+    afterY+=6;
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(9);
+    doc.text('Principal/Manager Name: ______________________________',15,afterY);
+    afterY+=6;
+    doc.text('Signature: ______________________  Date: ________________',15,afterY);
+    afterY+=10;
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(85,107,47);
+    doc.text('PAYMENT AUTHORISATION',15,afterY);
+    doc.setTextColor(40,40,40);
+    afterY+=6;
+    doc.setFont('helvetica','normal');
+    doc.text('EFT Authorised by: ______________________  Signature: ______________________  Date: __________',15,afterY);
+
+    const filename = `Travel_Claim_${document.getElementById('staffMember').value.replace(/\s+/g,'_')}_${document.getElementById('formDate').value}.pdf`;
+
+    if(returnBlob){
+      return {blob: doc.output('blob'), filename};
+    }
+    doc.save(filename);
+    showToast('PDF downloaded successfully');
+    return null;
+  } finally {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Submit to Supervisor ---------- */
+async function submitToSupervisor(){
+  if(!validateForm()) return;
+  
+  if(!confirm('This will send the Travel & Subsistence Requisition directly to your supervisor via email. Continue?')) return;
+  const btn = document.getElementById('submitBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '⏳ Sending Email...';
+  btn.disabled = true;
+
+  try {
+    // Generate PDF as blob first
+    const pdfResult = await generatePDF(true);
+    if(!pdfResult) return;
+
+    // Convert blob to base64 for EmailJS attachment
+    const pdfBase64 = await blobToBase64(pdfResult.blob);
+
+    // Prepare email parameters
+    const staffEmail = document.getElementById('staffEmail').value;
+    const supervisorEmail = document.getElementById('supervisorEmail').value;
+    const staff = document.getElementById('staffMember').value;
+    const school = document.getElementById('schoolName').value;
+    const totalAmt = document.getElementById('totalAmount').textContent;
+    const date = document.getElementById('formDate').value;
+
+    const templateParams = {
+      to_email: supervisorEmail,
+      from_email: staffEmail,
+      subject: `Travel & Subsistence Claim - ${staff} - ${date}`,
+      staff_name: staff,
+      school_name: school,
+      submission_date: date,
+      total_amount: totalAmt,
+      pdf_attachment: pdfBase64,
+      pdf_filename: pdfResult.filename
+    };
+
+    // Send email using EmailJS
+    const result = await emailjs.send(
+      'YOUR_SERVICE_ID', // Replace with your EmailJS service ID
+      'YOUR_TEMPLATE_ID', // Replace with your EmailJS template ID
+      templateParams
+    );
+
+    if(result.status === 200) {
+      showToast('Email sent successfully to supervisor!', false);
+      // Optional: Reset form after successful submission
+      if(confirm('Email sent successfully! Would you like to reset the form?')) {
+        resetForm();
+      }
+    } else {
+      throw new Error('Failed to send email');
+    }
+  } catch (error) {
+    console.error('Email sending failed:', error);
+    showToast('Failed to send email. Please try again or use manual submission.', true);
+  } finally {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+
+function closeModal(){document.getElementById('submitModal').classList.remove('show');}
+
+function resetForm(){
+  if(!confirm('Are you sure you want to reset the form?')) return;
+  document.getElementById('travelForm').reset();
+  document.getElementById('formDate').valueAsDate = new Date();
+  document.getElementById('tripBody').innerHTML='';
+  for(let i=0;i<3;i++) addRow();
+  clearSignature();
+  // Reset bank selection
+  document.getElementById('otherBankField').style.display = 'none';
+  document.getElementById('otherBank').required = false;
+  recalcTotals();
+  showToast('Form reset');
+}
+
+// Helper function to convert blob to base64
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]); // Remove data URL prefix
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+/* ---------- Trip Data Persistence ---------- */
+function saveCurrentTrip(){
+  const rows = document.querySelectorAll('#tripBody tr');
+  if(rows.length === 0){
+    showToast('Please add at least one trip entry before saving', true);
+    return;
+  }
+  
+  // Check if there's any data in the rows
+  let hasData = false;
+  const trips = [];
+  
+  rows.forEach(tr => {
+    const date = tr.querySelector('.t-date').value;
+    const start = tr.querySelector('.t-start').value;
+    const end = tr.querySelector('.t-end').value;
+    const priv = tr.querySelector('.t-private').value;
+    const reason = tr.querySelector('.t-reason').value;
+    
+    if(date || start || end || reason){
+      hasData = true;
+      trips.push({date, start, end, priv, reason});
+    }
+  });
+  
+  if(!hasData){
+    showToast('Please enter trip information before saving', true);
+    return;
+  }
+  
+  // Get existing saved trips
+  let savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  
+  // Add new trips
+  savedTrips = savedTrips.concat(trips);
+  
+  // Save to localStorage
+  localStorage.setItem('basa_saved_trips', JSON.stringify(savedTrips));
+  
+  // Clear current input rows and reset
+  document.getElementById('tripBody').innerHTML = '';
+  for(let i=0;i<3;i++) addRow();
+  recalcTotals();
+  
+  loadSavedTrips();
+  showToast(`✓ ${trips.length} trip(s) saved successfully!`, false);
+}
+
+function loadSavedTrips(){
+  const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  const alert = document.getElementById('savedTripsAlert');
+  const count = document.getElementById('savedTripsCount');
+  
+  count.textContent = savedTrips.length;
+  
+  if(savedTrips.length > 0){
+    alert.style.display = 'block';
+  } else {
+    alert.style.display = 'none';
+  }
+  
+  // Recalculate totals including saved trips
+  recalcTotalsWithSaved();
+}
+
+function recalcTotalsWithSaved(){
+  let total = 0;
+  
+  // Current rows
+  document.querySelectorAll('.t-business').forEach(i => {
+    total += parseFloat(i.value) || 0;
+  });
+  
+  // Saved trips
+  const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  savedTrips.forEach(trip => {
+    const start = parseFloat(trip.start) || 0;
+    const end = parseFloat(trip.end) || 0;
+    const priv = parseFloat(trip.priv) || 0;
+    const tripTotal = Math.max(0, end - start);
+    const business = Math.max(0, tripTotal - priv);
+    total += business;
+  });
+  
+  document.getElementById('totalKms').textContent = total.toFixed(2);
+  document.getElementById('totalAmount').textContent = 'R ' + (total * RATE).toFixed(2);
+}
+
+function viewSavedTrips(){
+  const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  const content = document.getElementById('savedTripsContent');
+  
+  if(savedTrips.length === 0){
+    content.innerHTML = '<p style="color:#666; text-align:center; padding:20px;">No saved trips yet. Save your first trip to see it here.</p>';
+  } else {
+    let html = '<div class="saved-trips-list">';
+    savedTrips.forEach((trip, index) => {
+      const start = parseFloat(trip.start) || 0;
+      const end = parseFloat(trip.end) || 0;
+      const priv = parseFloat(trip.priv) || 0;
+      const tripTotal = Math.max(0, end - start);
+      const business = Math.max(0, tripTotal - priv);
+      
+      html += `
+        <div class="saved-trip-item">
+          <div class="saved-trip-info">
+            <strong>Trip ${index + 1} - ${trip.date || 'No date'}</strong><br>
+            <small>Total: ${tripTotal.toFixed(2)}km | Business: ${business.toFixed(2)}km | Reason: ${trip.reason || '-'}</small>
+          </div>
+          <div class="saved-trip-actions">
+            <button class="btn outline" onclick="editTrip(${index})">Edit</button>
+            <button class="btn danger" onclick="deleteTrip(${index})">Delete</button>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    content.innerHTML = html;
+  }
+  
+  document.getElementById('savedTripsModal').classList.add('show');
+}
+
+function editTrip(index){
+  const savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  if(index >= 0 && index < savedTrips.length){
+    const trip = savedTrips[index];
+    
+    // Add trip to current editing area
+    const tbody = document.getElementById('tripBody');
+    tbody.innerHTML = ''; // Clear existing
+    
+    const tr = document.createElement('tr');
+    const today = new Date().toISOString().split('T')[0];
+    tr.innerHTML = `
+      <td><input type="date" class="t-date" value="${trip.date}" max="${today}" oninput="calcRow(this)"></td>
+      <td><input type="number" min="0" step="0.1" class="t-start" value="${trip.start}" oninput="calcRow(this)"></td>
+      <td><input type="number" min="0" step="0.1" class="t-end" value="${trip.end}" oninput="calcRow(this)"></td>
+      <td><input type="number" class="t-total auto" readonly></td>
+      <td><input type="number" min="0" step="0.1" class="t-private" value="${trip.priv}" oninput="calcRow(this)"></td>
+      <td><input type="number" class="t-business auto" readonly></td>
+      <td><input type="text" class="t-reason" value="${trip.reason}" placeholder="Reason"></td>
+      <td class="row-actions"><button type="button" class="btn danger" onclick="removeRow(this)">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+    
+    // Remove from saved and re-add remaining trips
+    savedTrips.splice(index, 1);
+    localStorage.setItem('basa_saved_trips', JSON.stringify(savedTrips));
+    
+    calcRow(tr.querySelector('.t-start'));
+    closeSavedTripsModal();
+    loadSavedTrips();
+    showToast('Trip loaded for editing. Update and save when ready.', false);
+  }
+}
+
+function deleteTrip(index){
+  if(!confirm('Are you sure you want to delete this trip?')) return;
+  
+  let savedTrips = JSON.parse(localStorage.getItem('basa_saved_trips')) || [];
+  if(index >= 0 && index < savedTrips.length){
+    savedTrips.splice(index, 1);
+    localStorage.setItem('basa_saved_trips', JSON.stringify(savedTrips));
+    loadSavedTrips();
+    viewSavedTrips();
+    showToast('Trip deleted', false);
+  }
+}
+
+function clearAllTrips(){
+  if(!confirm('Are you sure you want to delete ALL saved trips? This cannot be undone.')) return;
+  
+  localStorage.removeItem('basa_saved_trips');
+  loadSavedTrips();
+  closeSavedTripsModal();
+  showToast('All saved trips cleared', false);
+}
+
+function closeSavedTripsModal(){
+  document.getElementById('savedTripsModal').classList.remove('show');
+}
+</script>
+
+</body>
+</html>

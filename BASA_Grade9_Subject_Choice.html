@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BASA Schools | Grade 9 Subject Choice 2026/2027</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --gold: #C9A227;
+  --gold-light: #E6C65A;
+  --gold-pale: #F7EFC8;
+  --olive: #556B2F;
+  --olive-dark: #3D4F22;
+  --bg: #FAF7EC;
+  --text: #2C2C2C;
+  --border: #C9A227;
+  --error: #B33A3A;
+  --success: #2E7D32;
+  --white: #ffffff;
+  --grey-light: #f0ede0;
+  --grey-mid: #e8e4d0;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 16px;
+  line-height: 1.5;
+}
+
+/* ── Container ── */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 6px 28px rgba(85,107,47,.18);
+  overflow: hidden;
+  border-top: 7px solid var(--gold);
+}
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, var(--olive), var(--olive-dark));
+  color: var(--white);
+  padding: 24px 28px 20px;
+  text-align: center;
+  position: relative;
+}
+.header-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--olive-dark);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+header h1 { font-size: 1.45rem; font-weight: 700; }
+header p { font-size: .85rem; opacity: .85; margin-top: 4px; }
+
+/* ── Progress Bar ── */
+.progress-wrap {
+  background: var(--grey-light);
+  border-bottom: 2px solid var(--gold);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.progress-steps {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+.step-dot {
+  flex: 1;
+  height: 6px;
+  background: #ddd;
+  border-radius: 4px;
+  transition: background .3s;
+}
+.step-dot.done { background: var(--gold); }
+.step-dot.active { background: var(--olive); }
+.progress-label {
+  font-size: .82rem;
+  color: var(--olive-dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Section Panels ── */
+.section-panel { display: none; padding: 28px; }
+.section-panel.active { display: block; }
+
+.section-title {
+  color: var(--olive-dark);
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title span.badge {
+  background: var(--olive);
+  color: var(--white);
+  font-size: .72rem;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.section-title span.tag-compulsory {
+  background: var(--gold-pale);
+  color: var(--olive-dark);
+  font-size: .72rem;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-weight: 600;
+  border: 1px solid var(--gold);
+}
+
+/* ── Grid ── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media(max-width: 600px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ── Fields ── */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-weight: 600;
+  color: var(--olive-dark);
+  font-size: .88rem;
+  margin-bottom: 5px;
+}
+.field label .req { color: var(--error); margin-left: 2px; }
+input[type="text"], input[type="date"], select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #ccc;
+  border-radius: 7px;
+  font-size: .95rem;
+  font-family: inherit;
+  background: var(--white);
+  transition: border-color .2s, box-shadow .2s;
+  color: var(--text);
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,162,39,.15);
+}
+input.error, select.error { border-color: var(--error) !important; }
+
+/* ── Choice Cards ── */
+.choice-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.choice-card {
+  flex: 1;
+  min-width: 130px;
+  border: 2px solid #ddd;
+  border-radius: 9px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #555;
+  background: var(--white);
+  user-select: none;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(201,162,39,.18);
+}
+.choice-card:hover {
+  border-color: var(--gold);
+  background: var(--gold-pale);
+  color: var(--olive-dark);
+  transform: translateY(-1px);
+}
+.choice-card.selected {
+  border-color: var(--olive);
+  background: linear-gradient(135deg, #EEF3E6, #e3eccc);
+  color: var(--olive-dark);
+  box-shadow: 0 3px 10px rgba(85,107,47,.2);
+}
+.choice-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 6px; right: 8px;
+  font-size: .75rem;
+  color: var(--olive);
+  font-weight: 900;
+}
+.choice-card.compulsory {
+  border-color: var(--gold);
+  background: var(--gold-pale);
+  color: var(--olive-dark);
+  cursor: default;
+  opacity: .85;
+}
+.choice-card.compulsory::after {
+  content: '★';
+  position: absolute;
+  top: 6px; right: 8px;
+  font-size: .75rem;
+  color: var(--gold);
+}
+
+/* ── Elective Group ── */
+.elective-group {
+  background: #f8f6ef;
+  border: 1.5px solid #e5dfc0;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.elective-group-title {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--olive-dark);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.elective-group-title::before {
+  content: '';
+  display: inline-block;
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.note-box {
+  background: #FFF8E1;
+  border-left: 4px solid var(--gold);
+  border-radius: 4px;
+  padding: 10px 14px;
+  font-size: .82rem;
+  color: #5a4a0a;
+  margin-bottom: 16px;
+}
+
+/* ── Summary / Review ── */
+.summary-section {
+  background: #f8f6ef;
+  border: 1.5px solid #e5dfc0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.summary-section h3 {
+  color: var(--olive-dark);
+  font-size: .92rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--gold);
+  padding-bottom: 6px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #ece7d5;
+  font-size: .88rem;
+  gap: 10px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row .label { color: #666; font-weight: 500; }
+.summary-row .value { color: var(--olive-dark); font-weight: 700; text-align: right; }
+.summary-row .value.missing { color: var(--error); font-style: italic; font-weight: 400; }
+
+/* ── Declaration ── */
+.declaration-box {
+  background: #fffbf0;
+  border: 1.5px solid var(--gold);
+  border-radius: 9px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  font-size: .88rem;
+  color: #444;
+  line-height: 1.7;
+}
+.sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+@media(max-width:500px){ .sig-grid { grid-template-columns: 1fr; } }
+
+/* ── Buttons ── */
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 2px dashed var(--gold);
+}
+.btn {
+  background: var(--gold);
+  color: var(--olive-dark);
+  border: none;
+  padding: 11px 22px;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: .93rem;
+  font-family: inherit;
+  transition: all .2s;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  touch-action: manipulation;
+}
+.btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+.btn.olive { background: var(--olive); color: var(--white); }
+.btn.olive:hover { background: var(--olive-dark); }
+.btn.outline { background: transparent; border: 2px solid var(--olive); color: var(--olive); }
+.btn.outline:hover { background: var(--olive); color: var(--white); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--olive-dark);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .3s;
+  pointer-events: none;
+  border-left: 4px solid var(--gold);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Error msg ── */
+.field-error {
+  color: var(--error);
+  font-size: .78rem;
+  margin-top: 4px;
+  display: none;
+}
+.field-error.show { display: block; }
+
+/* ── Official Use ── */
+.official-box {
+  background: var(--grey-light);
+  border: 1.5px dashed #bbb;
+  border-radius: 9px;
+  padding: 16px 18px;
+  margin-top: 18px;
+}
+.official-box h4 {
+  color: #888;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 12px;
+}
+.official-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+@media(max-width: 600px){ .official-grid { grid-template-columns: 1fr; } }
+
+/* ── Submitted state ── */
+.submitted-screen {
+  display: none;
+  text-align: center;
+  padding: 50px 28px;
+}
+.submitted-screen.show { display: block; }
+.submitted-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--olive), var(--olive-dark));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 2rem;
+  color: var(--white);
+  box-shadow: 0 6px 20px rgba(85,107,47,.3);
+}
+.submitted-screen h2 { color: var(--olive-dark); font-size: 1.4rem; margin-bottom: 10px; }
+.submitted-screen p { color: #666; font-size: .9rem; margin-bottom: 24px; }
+
+/* Print */
+@media print {
+  body { background: white; padding: 0; }
+  .container { box-shadow: none; border-radius: 0; }
+  .actions, .progress-wrap { display: none; }
+  .section-panel { display: block !important; page-break-inside: avoid; }
+}
+
+/* ===== BASA Portal Navigation Menu ===== */
+.basa-portal-nav-wrap{max-width:1120px;margin:0 auto 16px;position:sticky;top:8px;z-index:9999;font-family:'NewsGoth BT','Segoe UI',Tahoma,Verdana,sans-serif;}
+.basa-portal-nav{background:linear-gradient(135deg,#556B2F,#3D4F22);color:#fff;border-top:5px solid #C9A227;border-radius:16px;box-shadow:0 10px 30px rgba(61,79,34,.24);overflow:hidden;}
+.basa-portal-nav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;}
+.basa-portal-brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;}
+.basa-portal-brand-badge{width:35px;height:35px;border-radius:10px;background:#C9A227;color:#3D4F22;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.basa-portal-brand small{display:block;font-weight:600;opacity:.82;font-size:.74rem;margin-top:1px;}
+.basa-menu-toggle{display:none;background:#C9A227;color:#3D4F22;border:0;border-radius:9px;padding:9px 12px;font-weight:900;cursor:pointer;font-family:inherit;}
+.basa-portal-links{display:flex;align-items:center;gap:6px;padding:0 12px 12px;flex-wrap:wrap;}
+.basa-portal-links a,.basa-portal-links button{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 11px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.basa-portal-links a:hover,.basa-portal-links button:hover{background:#C9A227;color:#3D4F22;border-color:#C9A227;transform:translateY(-1px);}
+.basa-portal-links a.active{background:#C9A227;color:#3D4F22;border-color:#C9A227;}
+.basa-portal-links a.locked{pointer-events:none;opacity:.48;filter:grayscale(1);}
+.basa-nav-status{margin-left:auto;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px 10px;border-radius:999px;}
+@media(max-width:760px){.basa-portal-nav-wrap{top:0;margin-bottom:10px}.basa-menu-toggle{display:inline-flex}.basa-portal-links{display:none;flex-direction:column;align-items:stretch;padding:0 12px 12px}.basa-portal-links.open{display:flex}.basa-portal-links a,.basa-portal-links button{border-radius:10px;justify-content:flex-start}.basa-nav-status{margin-left:0;text-align:center;justify-content:center}.basa-portal-brand small{font-size:.68rem}}
+
+</style>
+</head>
+<body ontouchstart="">
+
+<!-- ===== BASA Portal Navigation Menu ===== -->
+<div class="basa-portal-nav-wrap" id="basaPortalNavWrap">
+  <nav class="basa-portal-nav" aria-label="BASA portal navigation">
+    <div class="basa-portal-nav-head">
+      <div class="basa-portal-brand"><span class="basa-portal-brand-badge">B</span><span>BASA Forms Portal<small>Secure internal navigation menu</small></span></div>
+      <button type="button" class="basa-menu-toggle" id="basaMenuToggle" aria-expanded="false">☰ Menu</button>
+    </div>
+    <div class="basa-portal-links" id="basaPortalLinks">
+        <a class="" href="BASA_Landing_Page.html">🏠 Portal Home</a>
+        <a class="active" href="BASA_Grade9_Subject_Choice.html" data-requires-auth="1">🎓 Grade 9 Subject Choice</a>
+        <a class="" href="Requisition_Form.html" data-requires-auth="1">🧾 Goods / Service Order Form</a>
+        <a class="" href="Teacher_Absence_Leave_Tracker.html" data-requires-auth="1">📋 Absence & Leave Tracker</a>
+        <a class="" href="Travel_Claim_Form.html" data-requires-auth="1">🚗 Travel Claim Form</a>
+        <button type="button" id="basaLogoutBtn">🔒 Log out</button>
+        <span class="basa-nav-status" id="basaNavStatus">Checking access...</span>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){
+  var requireAuth = true;
+  var verifiedEmail = sessionStorage.getItem('basaPortalVerifiedEmail');
+  var isVerified = !!verifiedEmail;
+  var status = document.getElementById('basaNavStatus');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-requires-auth="1"]'));
+  function updateMenuState(){
+    verifiedEmail = sessionStorage.getItem('basaPortalVerifiedEmail');
+    isVerified = !!verifiedEmail;
+    links.forEach(function(a){ a.classList.toggle('locked', !isVerified); });
+    if(status) status.textContent = isVerified ? ('Access: ' + verifiedEmail) : 'Access locked';
+  }
+  updateMenuState();
+  if(requireAuth && !isVerified){
+    window.location.href = 'BASA_Landing_Page.html';
+    return;
+  }
+  var toggle = document.getElementById('basaMenuToggle');
+  var menu = document.getElementById('basaPortalLinks');
+  if(toggle && menu){
+    toggle.addEventListener('click', function(){
+      var open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  var logout = document.getElementById('basaLogoutBtn');
+  if(logout){
+    logout.addEventListener('click', function(){
+      sessionStorage.removeItem('basaPortalVerifiedEmail');
+      sessionStorage.removeItem('basaPortalVerifiedAt');
+      updateMenuState();
+      window.location.href = 'BASA_Landing_Page.html';
+    });
+  }
+  window.addEventListener('storage', updateMenuState);
+})();
+</script>
+<!-- ===== End BASA Portal Navigation Menu ===== -->
+
+<div style="padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; background:#f8f6ef; border-bottom:1px solid #e3d99a;">
+  <a href="BASA_Landing_Page.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🏠 Portal Home</a>
+  <a href="BASA_Grade9_Subject_Choice.html" style="padding:10px 14px; background:#556B2F; border:1px solid #556B2F; border-radius:10px; color:#fff; text-decoration:none; font-weight:700;">🎓 Grade 9 Subject Choice</a>
+  <a href="Requisition_Form.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🧾 Goods / Service Order</a>
+  <a href="Teacher_Absence_Leave_Tracker.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">📋 Absence & Leave Tracker</a>
+  <a href="Travel_Claim_Form.html" style="padding:10px 14px; background:#fff; border:1px solid #d6c55a; border-radius:10px; color:#3D4F22; text-decoration:none; font-weight:700;">🚗 Travel Claim Form</a>
+</div>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-badge">CONFIDENTIAL · Grade 9 Learners Only</div>
+    <h1>BASA Schools — Grade 9 Subject Selection</h1>
+    <p>Academic Year 2026/2027 &nbsp;|&nbsp; Please complete all sections carefully</p>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-steps">
+      <div class="step-dot active" id="dot-0"></div>
+      <div class="step-dot" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Step 1 of 4</div>
+  </div>
+
+  <!-- ══ SECTION A: Learner Information ══ -->
+  <div class="section-panel active" id="panel-0">
+    <div class="section-title">
+      Section A &nbsp;<span class="badge">Learner Information</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="firstname">First Name <span class="req">*</span></label>
+        <input type="text" id="firstname" placeholder="e.g. Thabo" autocomplete="off"/>
+        <div class="field-error" id="err-firstname">Please enter your first name.</div>
+      </div>
+      <div class="field">
+        <label for="surname">Surname <span class="req">*</span></label>
+        <input type="text" id="surname" placeholder="e.g. Nkosi" autocomplete="off"/>
+        <div class="field-error" id="err-surname">Please enter your surname.</div>
+      </div>
+      <div class="field">
+        <label for="studentno">Student Number <span class="req">*</span></label>
+        <input type="text" id="studentno" placeholder="e.g. 20251234" autocomplete="off"/>
+        <div class="field-error" id="err-studentno">Please enter your student number.</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="grade9class">Grade 9 Class <span class="req">*</span></label>
+        <input type="text" id="grade9class" placeholder="e.g. 9A" autocomplete="off"/>
+        <div class="field-error" id="err-grade9class">Please enter your class.</div>
+      </div>
+      <div class="field">
+        <label for="school">School <span class="req">*</span></label>
+        <select id="school">
+          <option value="">-- Select School --</option>
+          <option>BASA Protea Glen Combined School</option>
+          <option>BASA Tutorial Institute (Riversands)</option>
+        </select>
+        <div class="field-error" id="err-school">Please select your school.</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div></div>
+      <button class="btn olive" onclick="goNext(0)">Next: Compulsory Subjects &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION B: Compulsory Subjects ══ -->
+  <div class="section-panel" id="panel-1">
+    <div class="section-title">
+      Section B &nbsp;<span class="tag-compulsory">Compulsory Subjects</span>
+    </div>
+
+    <!-- Home Language -->
+    <div class="field">
+      <label>Home Language <span class="req">*</span> — choose one</label>
+      <div class="choice-group" id="home-lang-group">
+        <div class="choice-card" data-group="home-lang" data-val="English" onclick="selectCard(this)" ontouchstart="">English</div>
+        <div class="choice-card" data-group="home-lang" data-val="IsiZulu" onclick="selectCard(this)" ontouchstart="">IsiZulu</div>
+        <div class="choice-card" data-group="home-lang" data-val="Sepedi" onclick="selectCard(this)" ontouchstart="">Sepedi</div>
+      </div>
+      <div class="field-error" id="err-home-lang">Please select your Home Language.</div>
+    </div>
+
+    <!-- First Additional Language -->
+    <div class="field" style="margin-top:18px">
+      <label>First Additional Language <span class="req">*</span> — choose one</label>
+      <div class="note-box">⚠ English is compulsory if <strong>not</strong> chosen at Home Language level.</div>
+      <div class="choice-group" id="fal-group">
+        <div class="choice-card" data-group="fal" data-val="English" onclick="selectCard(this)" ontouchstart="">English</div>
+        <div class="choice-card" data-group="fal" data-val="Afrikaans" onclick="selectCard(this)" ontouchstart="">Afrikaans</div>
+      </div>
+      <div class="field-error" id="err-fal">Please select your First Additional Language.</div>
+    </div>
+
+    <!-- Life Orientation -->
+    <div class="field" style="margin-top:18px">
+      <label>Life Orientation</label>
+      <div class="choice-group">
+        <div class="choice-card compulsory">Life Orientation<br/><small style="font-weight:400;font-size:.75rem;color:#777">Compulsory — no choice required</small></div>
+      </div>
+    </div>
+
+    <!-- Maths -->
+    <div class="field" style="margin-top:18px">
+      <label>Mathematics <span class="req">*</span> — choose one</label>
+      <div class="note-box">
+        ★ <strong>Group 1:</strong> Choose Mathematics or Mathematical Literacy &nbsp;|&nbsp;
+        ★ <strong>Group 2:</strong> Mathematics is compulsory &nbsp;|&nbsp;
+        ★ <strong>Group 3:</strong> Mathematical Literacy is compulsory
+      </div>
+      <div class="choice-group" id="maths-group">
+        <div class="choice-card" data-group="maths" data-val="Mathematics" onclick="selectCard(this)" ontouchstart="">Mathematics</div>
+        <div class="choice-card" data-group="maths" data-val="Mathematical Literacy" onclick="selectCard(this)" ontouchstart="">Mathematical Literacy</div>
+      </div>
+      <div class="field-error" id="err-maths">Please choose Mathematics or Mathematical Literacy.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn outline" onclick="goBack(1)">&larr; Back</button>
+      <button class="btn olive" onclick="goNext(1)">Next: Elective Subjects &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION C: Elective Subjects ══ -->
+  <div class="section-panel" id="panel-2">
+    <div class="section-title">
+      Section C &nbsp;<span class="badge">Elective Subjects</span>
+    </div>
+    <p style="font-size:.88rem;color:#555;margin-bottom:16px;">Select <strong>one subject per group</strong>. Compulsory subjects are pre-selected. Where a group has an additional compulsory subject, you will still choose one more.</p>
+
+    <div class="elective-group">
+      <div class="elective-group-title">Elective Group Selection</div>
+      <div class="note-box" style="margin-bottom:10px">Select <strong>one elective group only</strong>, then choose the required subjects from that group.</div>
+      <div class="choice-group" id="elective-group-choice">
+        <div class="choice-card" data-group="elective-group" data-val="g1" onclick="selectElectiveGroup(this)" ontouchstart="">
+          Group 1<br/><small style="font-weight:400;font-size:.78rem" id="desc-g1">Group 1 description</small>
+        </div>
+        <div class="choice-card" data-group="elective-group" data-val="g2" onclick="selectElectiveGroup(this)" ontouchstart="">
+          Group 2<br/><small style="font-weight:400;font-size:.78rem" id="desc-g2">Group 2 description</small>
+        </div>
+        <div class="choice-card" data-group="elective-group" data-val="g3" onclick="selectElectiveGroup(this)" ontouchstart="">
+          Group 3<br/><small style="font-weight:400;font-size:.78rem" id="desc-g3">Group 3 description</small>
+        </div>
+      </div>
+      <div class="field-error" id="err-elective-group">Please select one elective group.</div>
+    </div>
+
+    <div class="elective-group-details">
+      <div class="elective-group" id="elective-g1" hidden>
+        <div class="elective-group-title">Group 1 — Choose one additional subject</div>
+        <div class="choice-group">
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g1" data-val="Economics" onclick="selectCard(this)" ontouchstart="">Economics</div>
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g1" data-val="Tourism" onclick="selectCard(this)" ontouchstart="">Tourism</div>
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g1" data-val="Computer Applications Technology" onclick="selectCard(this)" ontouchstart="">Computer Applications Technology</div>
+        </div>
+      </div>
+
+      <div class="elective-group" id="elective-g2" hidden>
+        <div class="elective-group-title">Group 2 — Choose one additional subject</div>
+        <div class="choice-group">
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g2" data-val="Geography" onclick="selectCard(this)" ontouchstart="">Geography</div>
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g2" data-val="Computer Applications Technology" onclick="selectCard(this)" ontouchstart="">Computer Applications Technology</div>
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g2" data-val="Tourism" onclick="selectCard(this)" ontouchstart="">Tourism</div>
+        </div>
+      </div>
+
+      <div class="elective-group" id="elective-g3" hidden>
+        <div class="elective-group-title">Group 3 — Choose one additional subject</div>
+        <div class="choice-group">
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g3" data-val="Business Studies" onclick="selectCard(this)" ontouchstart="">Business Studies</div>
+          <div class="choice-card" data-group="elective-subj" data-subject-group="g3" data-val="Dramatic Arts" onclick="selectCard(this)" ontouchstart="">Dramatic Arts</div>
+        </div>
+      </div>
+
+      <div class="field-error" id="err-elective-subject">Please select one additional subject for your chosen group.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn outline" onclick="goBack(2)">&larr; Back</button>
+      <button class="btn olive" onclick="goNext(2)">Next: Review & Sign &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION D: Declaration & Review ══ -->
+  <div class="section-panel" id="panel-3">
+    <div class="section-title">
+      Section D &nbsp;<span class="badge">Review & Declaration</span>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-section">
+      <h3>📋 Section A — Learner Information</h3>
+      <div class="summary-row"><span class="label">First Name</span><span class="value" id="sum-firstname">—</span></div>
+      <div class="summary-row"><span class="label">Surname</span><span class="value" id="sum-surname">—</span></div>
+      <div class="summary-row"><span class="label">Student Number</span><span class="value" id="sum-studentno">—</span></div>
+      <div class="summary-row"><span class="label">Class</span><span class="value" id="sum-class">—</span></div>
+      <div class="summary-row"><span class="label">School</span><span class="value" id="sum-school">—</span></div>
+    </div>
+
+    <div class="summary-section">
+      <h3>📚 Section B — Compulsory Subjects</h3>
+      <div class="summary-row"><span class="label">Home Language</span><span class="value" id="sum-homelang">—</span></div>
+      <div class="summary-row"><span class="label">First Additional Language</span><span class="value" id="sum-fal">—</span></div>
+      <div class="summary-row"><span class="label">Life Orientation</span><span class="value">Compulsory</span></div>
+      <div class="summary-row"><span class="label">Mathematics</span><span class="value" id="sum-maths">—</span></div>
+    </div>
+
+    <div class="summary-section">
+      <h3>🎯 Section C — Elective Subjects</h3>
+      <div class="summary-row"><span class="label">Elective Group</span><span class="value" id="sum-elective">—</span></div>
+    </div>
+
+    <!-- Declaration -->
+    <div class="declaration-box">
+      <strong>Declaration</strong><br/>
+      I confirm that the above subject choices are my own and that I have discussed and agreed upon them with my parent/guardian. I understand that this form is <strong>final and binding</strong>.
+    </div>
+
+    <div class="sig-grid">
+      <div class="field">
+        <label for="learner-name-sig">Learner Name (typed) <span class="req">*</span></label>
+        <input type="text" id="learner-name-sig" placeholder="Type full name as signature"/>
+        <div class="field-error" id="err-learnersig">Please type your name to sign.</div>
+      </div>
+      <div class="field">
+        <label for="learner-date">Date <span class="req">*</span></label>
+        <input type="date" id="learner-date"/>
+        <div class="field-error" id="err-learnerdate">Please enter the date.</div>
+      </div>
+      <div class="field">
+        <label for="guardian-sig">Parent/Guardian Name (typed) <span class="req">*</span></label>
+        <input type="text" id="guardian-sig" placeholder="Type parent/guardian name"/>
+        <div class="field-error" id="err-guardiansig">Please type the parent/guardian name.</div>
+      </div>
+      <div class="field">
+        <label for="guardian-date">Date <span class="req">*</span></label>
+        <input type="date" id="guardian-date"/>
+        <div class="field-error" id="err-guardiandate">Please enter the date.</div>
+      </div>
+    </div>
+
+    <!-- Official Use -->
+    <div class="official-box">
+      <h4>For Official Use Only</h4>
+      <div class="official-grid">
+        <div class="field">
+          <label>Received By</label>
+          <input type="text" placeholder="Staff name"/>
+        </div>
+        <div class="field">
+          <label>Received Date</label>
+          <input type="date"/>
+        </div>
+        <div class="field">
+          <label>HOD Approval</label>
+          <input type="text" placeholder="HOD signature/name"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn outline" onclick="goBack(3)">&larr; Back</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn outline" onclick="generatePDF()">⬇ Download PDF</button>
+        <button class="btn olive" onclick="submitForm()">✓ Submit Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Submitted ══ -->
+  <div class="submitted-screen" id="submitted-screen">
+    <div class="submitted-icon">✓</div>
+    <h2>Form Submitted!</h2>
+    <p>Your Grade 9 subject choices have been recorded.<br/>Please hand a signed printed copy to your class teacher.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn outline" onclick="generatePDF()">⬇ Download PDF Copy</button>
+      <button class="btn olive" onclick="resetForm()">Start New Form</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────
+// State
+// ──────────────────────────────────────────
+let currentPanel = 0;
+const totalPanels = 4;
+let selectedElectiveGroup = null;
+let selectedSchool = null;
+
+// School-based subject configurations
+const schoolConfigs = {
+  'BASA Tutorial (Riversands)': {
+    homeLang: ['English', 'IsiZulu', 'Sepedi'],
+    fal: ['English', 'Afrikaans'],
+    maths: ['Mathematics', 'Mathematical Literacy'],
+    electives: {
+      g1: {
+        compulsory: ['Accounting', 'Business Studies'],
+        choices: ['Economics', 'Tourism', 'Computer Applications Technology'],
+        choiceCount: 1,
+        description: 'Accounting & Business Studies + 1 additional subject'
+      },
+      g2: {
+        compulsory: ['Life Sciences', 'Physical Sciences'],
+        choices: ['Geography', 'Computer Applications Technology', 'Tourism'],
+        choiceCount: 1,
+        description: 'Life Sciences & Physical Sciences + 1 additional subject'
+      },
+      g3: {
+        compulsory: ['History', 'Tourism'],
+        choices: ['Business Studies', 'Dramatic Arts'],
+        choiceCount: 1,
+        description: 'History & Tourism + 1 additional subject'
+      }
+    }
+  },
+  'BASA Protea Glen Combined School': {
+    homeLang: ['English', 'IsiZulu', 'Sesotho'],
+    fal: ['English', 'Afrikaans'],
+    maths: ['Mathematics', 'Mathematical Literacy'],
+    electives: {
+      g1: {
+        compulsory: ['Accounting', 'Business Studies', 'Economics'],
+        choices: ['Computer Applications Technology', 'Tourism'],
+        choiceCount: 1,
+        description: 'Accounting, Business Studies & Economics + 1 choice'
+      },
+      g2: {
+        compulsory: ['Geography', 'Life Sciences', 'Physical Sciences'],
+        choices: ['Computer Applications Technology', 'Tourism'],
+        choiceCount: 1,
+        description: 'Geography, Life Sciences & Physical Sciences + 1 choice'
+      },
+      g3: {
+        compulsory: ['History', 'Tourism'],
+        choices: [
+          { pair: ['Business Studies', 'Economics'], label: 'Business Studies & Economics' },
+          { pair: ['Geography', 'Life Sciences'], label: 'Geography & Life Sciences' }
+        ],
+        choiceCount: 2,
+        description: 'History & Tourism + 1 pair of subjects'
+      }
+    }
+  }
+};
+
+// ──────────────────────────────────────────
+// School Selection Handler
+// ──────────────────────────────────────────
+function initializeSchoolListener() {
+  const schoolSelect = document.getElementById('school');
+  if (schoolSelect) {
+    schoolSelect.addEventListener('change', (e) => {
+      selectedSchool = e.target.value;
+      updateSubjectsForSchool(selectedSchool);
+    });
+  }
+}
+
+function updateSubjectsForSchool(school) {
+  if (!school || !schoolConfigs[school]) return;
+  
+  const config = schoolConfigs[school];
+  
+  // Update Home Language
+  updateSubjectGroup('home-lang-group', 'home-lang', config.homeLang);
+  
+  // Update FAL
+  updateSubjectGroup('fal-group', 'fal', config.fal);
+  
+  // Reset selections when school changes
+  document.querySelectorAll('.choice-card.selected').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
+  selectedElectiveGroup = null;
+  
+  // Update electives
+  updateElectivesForSchool(config.electives);
+}
+
+function updateSubjectGroup(groupId, dataGroup, subjects) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  
+  group.innerHTML = subjects.map(subj => 
+    `<div class="choice-card" data-group="${dataGroup}" data-val="${subj}" onclick="selectCard(this)" ontouchstart="">${subj}</div>`
+  ).join('');
+}
+
+function updateElectivesForSchool(electives) {
+  // Update group selection card descriptions
+  ['g1', 'g2', 'g3'].forEach(groupKey => {
+    const descEl = document.getElementById(`desc-${groupKey}`);
+    if (descEl && electives[groupKey]) {
+      descEl.textContent = electives[groupKey].description;
+    }
+  });
+  
+  Object.keys(electives).forEach(groupKey => {
+    const config = electives[groupKey];
+    const groupEl = document.getElementById(`elective-${groupKey}`);
+    if (!groupEl) return;
+    
+    // Update title
+    const titleEl = groupEl.querySelector('.elective-group-title');
+    if (titleEl) {
+      titleEl.textContent = `Group ${groupKey.substring(1)} — ${config.description}`;
+    }
+    
+    // Update choices
+    const choiceGroup = groupEl.querySelector('.choice-group');
+    if (!choiceGroup) return;
+    
+    if (groupKey === 'g3' && config.choices[0]?.pair) {
+      // Special case for Protea Glen Group 3 with pairs
+      choiceGroup.innerHTML = config.choices.map(item =>
+        `<div class="choice-card" data-group="elective-subj" data-subject-group="g3" data-val="${item.label}" data-subjects="${item.pair.join('|')}" onclick="selectCard(this)" ontouchstart="">${item.label}</div>`
+      ).join('');
+    } else {
+      // Regular case: individual subject choices
+      choiceGroup.innerHTML = config.choices.map(subj =>
+        `<div class="choice-card" data-group="elective-subj" data-subject-group="${groupKey}" data-val="${subj}" onclick="selectCard(this)" ontouchstart="">${subj}</div>`
+      ).join('');
+    }
+  });
+}
+
+// ──────────────────────────────────────────
+// Choice Card Selection
+// ──────────────────────────────────────────
+function selectCard(card) {
+  if (card.classList.contains('compulsory')) return;
+  const group = card.dataset.group;
+  if (group === 'elective-subj') {
+    if (!selectedElectiveGroup) {
+      showToast('Please select an elective group first.', true);
+      return;
+    }
+    if (card.dataset.subjectGroup !== selectedElectiveGroup) {
+      return;
+    }
+  }
+  document.querySelectorAll(`.choice-card[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  // Clear related error
+  const errEl = document.getElementById('err-' + group);
+  if (errEl) { errEl.classList.remove('show'); }
+  // Auto-update FAL if home lang changes
+  if (group === 'home-lang') updateFAL();
+  if (group === 'elective-subj') {
+    setError('err-elective-subject', false);
+  }
+}
+
+function selectElectiveGroup(card) {
+  document.querySelectorAll('#elective-group-choice .choice-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedElectiveGroup = card.dataset.val;
+  ['g1','g2','g3'].forEach(g => {
+    const section = document.getElementById('elective-' + g);
+    if (section) { section.hidden = (g !== selectedElectiveGroup); }
+  });
+  document.querySelectorAll('.choice-card[data-group="elective-subj"]').forEach(c => c.classList.remove('selected'));
+  setError('err-elective-group', false);
+  setError('err-elective-subject', false);
+}
+
+function getSelected(group) {
+  const el = document.querySelector(`.choice-card[data-group="${group}"].selected`);
+  return el ? el.dataset.val : null;
+}
+
+function updateFAL() {
+  const homeLang = getSelected('home-lang');
+  const falCards = document.querySelectorAll('[data-group="fal"]');
+  falCards.forEach(c => c.classList.remove('selected'));
+  if (homeLang === 'English') {
+    // Must pick Afrikaans
+    const afr = document.querySelector('[data-group="fal"][data-val="Afrikaans"]');
+    if (afr) { afr.classList.add('selected'); }
+    const engCard = document.querySelector('[data-group="fal"][data-val="English"]');
+    if (engCard) { engCard.style.opacity = '.4'; engCard.style.pointerEvents = 'none'; engCard.title = 'English cannot be FAL if already chosen as Home Language'; }
+  } else {
+    const engCard = document.querySelector('[data-group="fal"][data-val="English"]');
+    if (engCard) { engCard.style.opacity = ''; engCard.style.pointerEvents = ''; engCard.title = ''; }
+  }
+}
+
+// ──────────────────────────────────────────
+// Navigation
+// ──────────────────────────────────────────
+function goNext(from) {
+  if (!validatePanel(from)) return;
+  if (from === 3) { submitForm(); return; }
+  showPanel(from + 1);
+}
+
+function goBack(from) {
+  showPanel(from - 1);
+}
+
+function showPanel(index) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + index);
+  if (!panel) return;
+  panel.classList.add('active');
+  currentPanel = index;
+  updateProgress(index);
+  if (index === 3) populateSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(index) {
+  for (let i = 0; i < totalPanels; i++) {
+    const dot = document.getElementById('dot-' + i);
+    if (!dot) continue;
+    dot.className = 'step-dot';
+    if (i < index) dot.classList.add('done');
+    else if (i === index) dot.classList.add('active');
+  }
+  document.getElementById('progress-label').textContent = `Step ${index + 1} of ${totalPanels}`;
+}
+
+// ──────────────────────────────────────────
+// Validation
+// ──────────────────────────────────────────
+function setError(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('show', show);
+}
+function markField(id, error) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('error', error);
+}
+
+function validatePanel(index) {
+  let ok = true;
+
+  if (index === 0) {
+    const fields = ['firstname','surname','studentno','grade9class','school'];
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      const empty = !el || !el.value.trim();
+      setError('err-' + f, empty);
+      markField(f, empty);
+      if (empty) ok = false;
+    });
+  }
+
+  if (index === 1) {
+    const checks = [
+      { group: 'home-lang', err: 'err-home-lang' },
+      { group: 'fal',       err: 'err-fal' },
+      { group: 'maths',     err: 'err-maths' },
+    ];
+    checks.forEach(({ group, err }) => {
+      const missing = !getSelected(group);
+      setError(err, missing);
+      if (missing) ok = false;
+    });
+  }
+
+  if (index === 2) {
+    const electiveGroupMissing = !selectedElectiveGroup;
+    setError('err-elective-group', electiveGroupMissing);
+    if (electiveGroupMissing) ok = false;
+    const electiveSubjectMissing = !getSelected('elective-subj');
+    setError('err-elective-subject', electiveSubjectMissing);
+    if (electiveSubjectMissing) ok = false;
+  }
+
+  if (index === 3) {
+    const sigs = [
+      { id: 'learner-name-sig', err: 'err-learnersig' },
+      { id: 'learner-date',     err: 'err-learnerdate' },
+      { id: 'guardian-sig',     err: 'err-guardiansig' },
+      { id: 'guardian-date',    err: 'err-guardiandate' },
+    ];
+    sigs.forEach(({ id, err }) => {
+      const el = document.getElementById(id);
+      const empty = !el || !el.value.trim();
+      setError(err, empty);
+      markField(id, empty);
+      if (empty) ok = false;
+    });
+  }
+
+  if (!ok) showToast('⚠ Please complete all required fields.', true);
+  return ok;
+}
+
+// ──────────────────────────────────────────
+// Summary Population
+// ──────────────────────────────────────────
+function populateSummary() {
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (val) { el.textContent = val; el.classList.remove('missing'); }
+    else { el.textContent = 'Not selected'; el.classList.add('missing'); }
+  };
+  set('sum-firstname', document.getElementById('firstname')?.value || '');
+  set('sum-surname',   document.getElementById('surname')?.value || '');
+  set('sum-studentno', document.getElementById('studentno')?.value || '');
+  set('sum-class',     document.getElementById('grade9class')?.value || '');
+  set('sum-school',    document.getElementById('school')?.value || '');
+  set('sum-homelang',  getSelected('home-lang'));
+  set('sum-fal',       getSelected('fal'));
+  set('sum-maths',     getSelected('maths'));
+  const electiveLabels = { g1: 'Group 1', g2: 'Group 2', g3: 'Group 3' };
+  set('sum-elective', selectedElectiveGroup ? `${electiveLabels[selectedElectiveGroup]} — ${getSelected('elective-subj') || 'None'}` : '');
+}
+
+// ──────────────────────────────────────────
+// Submit
+// ──────────────────────────────────────────
+function submitForm() {
+  if (!validatePanel(3)) return;
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('submitted-screen').classList.add('show');
+  showToast('✓ Form submitted successfully!');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+  location.reload();
+}
+
+// ──────────────────────────────────────────
+// PDF Generation
+// ──────────────────────────────────────────
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const gold = [201, 162, 39];
+  const olive = [61, 79, 34];
+  const bg = [250, 247, 236];
+  const W = doc.internal.pageSize.width;
+  let y = 0;
+
+  // Header bar
+  doc.setFillColor(...olive);
+  doc.rect(0, 0, W, 28, 'F');
+  doc.setFillColor(...gold);
+  doc.rect(0, 28, W, 2, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('BASA SCHOOLS | Grade 9 Subject Selection Booklet 2026/2027', W/2, 13, { align:'center' });
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('CONFIDENTIAL | FOR GRADE 9 LEARNERS ONLY', W/2, 21, { align:'center' });
+  y = 36;
+
+  // Section A
+  sectionHeader(doc, 'SECTION A: LEARNER INFORMATION', y, gold, olive); y += 10;
+  const pdfFirstName = document.getElementById('firstname')?.value || '';
+  const pdfSurname = document.getElementById('surname')?.value || '';
+  const pdfLearnerName = `${pdfSurname || ''}${pdfSurname && pdfFirstName ? ', ' : ''}${pdfFirstName || ''}`.trim();
+  const a = [
+    ['Learner Name',       pdfLearnerName || '___________________________'],
+    ['Student Number',      document.getElementById('studentno')?.value||''],
+    ['Grade 9 Class',       document.getElementById('grade9class')?.value||''],
+    ['School',              document.getElementById('school')?.value||''],
+  ];
+  a.forEach(([label, val]) => {
+    doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(...olive);
+    doc.text(label + ':', 14, y);
+    doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44);
+    doc.text(val || '___________________________', 70, y);
+    doc.setDrawColor(180,180,180); doc.setLineWidth(0.3);
+    doc.line(14, y+1.5, W-14, y+1.5);
+    y += 8;
+  });
+  y += 4;
+
+  // Section B
+  sectionHeader(doc, 'SECTION B: COMPULSORY SUBJECTS', y, gold, olive); y += 10;
+  const b = [
+    ['Home Language',              getSelected('home-lang')||'_________________'],
+    ['First Additional Language',  getSelected('fal')||'_________________'],
+    ['Life Orientation',           'Compulsory — No choice required'],
+    ['Mathematics',                getSelected('maths')||'_________________'],
+  ];
+  b.forEach(([label, val]) => {
+    doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(...olive);
+    doc.text(label + ':', 14, y);
+    doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44);
+    doc.text(val, 70, y);
+    doc.setDrawColor(180,180,180); doc.setLineWidth(0.3);
+    doc.line(14, y+1.5, W-14, y+1.5);
+    y += 8;
+  });
+  y += 4;
+
+  // Section C
+  sectionHeader(doc, 'SECTION C: ELECTIVE SUBJECTS', y, gold, olive); y += 10;
+  if (selectedSchool && schoolConfigs[selectedSchool] && selectedElectiveGroup) {
+    const config = schoolConfigs[selectedSchool].electives[selectedElectiveGroup];
+    const subject = getSelected('elective-subj');
+    let subjectLines = '';
+    
+    if (selectedElectiveGroup === 'g3' && config.choices[0]?.pair) {
+      // Protea Glen Group 3: show pair
+      subjectLines = subject || 'None selected';
+    } else {
+      // All others: show compulsory + choice
+      const compulsory = config.compulsory.join(', ');
+      subjectLines = `${compulsory}${subject ? ' + ' + subject : ''}`;
+    }
+    
+    const c = [
+      ['Elective Group', `Group ${selectedElectiveGroup.substring(1)}`],
+      ['Elective Subjects', subjectLines],
+    ];
+    c.forEach(([label, val]) => {
+      doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(...olive);
+      doc.text(label + ':', 14, y);
+      doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44);
+      doc.text(val, 70, y);
+      doc.setDrawColor(180,180,180); doc.setLineWidth(0.3);
+      doc.line(14, y+1.5, W-14, y+1.5);
+      y += 8;
+    });
+  }
+  y += 6;
+
+  // Section D - Declaration
+  sectionHeader(doc, 'SECTION D: DECLARATION & SIGNATURES', y, gold, olive); y += 10;
+  doc.setFontSize(8.5); doc.setFont('helvetica','italic'); doc.setTextColor(80,80,80);
+  const decl = 'I confirm that the above subject choices are my own and that I have discussed and agreed upon them with my parent/guardian. I understand that this form is final and binding.';
+  const lines = doc.splitTextToSize(decl, W-28);
+  doc.text(lines, 14, y); y += lines.length * 5 + 4;
+
+  doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44); doc.setFontSize(9);
+  const lsig = document.getElementById('learner-name-sig')?.value||'';
+  const ldate = document.getElementById('learner-date')?.value||'';
+  const gsig = document.getElementById('guardian-sig')?.value||'';
+  const gdate = document.getElementById('guardian-date')?.value||'';
+  doc.setFont('helvetica','bold'); doc.setTextColor(...olive);
+  doc.text('Learner Signature:', 14, y); doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44); doc.text(lsig, 70, y);
+  doc.text('Date:', 130, y); doc.text(ldate, 145, y);
+  doc.setDrawColor(180,180,180); doc.setLineWidth(0.3); doc.line(14,y+1.5,W-14,y+1.5);
+  y += 9;
+  doc.setFont('helvetica','bold'); doc.setTextColor(...olive);
+  doc.text('Parent/Guardian Signature:', 14, y); doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44); doc.text(gsig, 70, y);
+  doc.text('Date:', 130, y); doc.text(gdate, 145, y);
+  doc.setDrawColor(180,180,180); doc.setLineWidth(0.3); doc.line(14,y+1.5,W-14,y+1.5);
+  y += 12;
+
+  // Official Use box
+  doc.setFillColor(...bg);
+  doc.setDrawColor(...gold); doc.setLineWidth(0.5);
+  doc.rect(14, y, W-28, 24, 'FD');
+  doc.setFontSize(7); doc.setFont('helvetica','bolditalic'); doc.setTextColor(150,150,150);
+  doc.text('FOR OFFICIAL USE ONLY', 18, y+5);
+  doc.setFont('helvetica','normal'); doc.setTextColor(44,44,44); doc.setFontSize(8);
+  doc.text('Received by: _______________________________', 18, y+12);
+  doc.text('Date: _______________', 110, y+12);
+  doc.text('HOD Approval: _____________________________', 18, y+20);
+  doc.text('Stamp: _______________', 110, y+20);
+
+  // Footer
+  const pageH = doc.internal.pageSize.height;
+  doc.setDrawColor(...gold); doc.setLineWidth(0.5); doc.line(14, pageH-14, W-14, pageH-14);
+  doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(150,150,150);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 14, pageH-8);
+  doc.text('— End of Grade 9 Subject Selection Form — Basa Schools 2026/2027 —', W/2, pageH-8, { align:'center' });
+  doc.text('Page 1 of 1', W-14, pageH-8, { align:'right' });
+
+  const surnameValue = (document.getElementById('surname')?.value || 'student').trim().replace(/\s/g,'');
+  const firstnameValue = (document.getElementById('firstname')?.value || '').trim().replace(/\s/g,'');
+  const classValue = (document.getElementById('grade9class')?.value || 'class').trim().replace(/\s/g,'');
+  const filename = `BASA_Grade9_SubjectChoice_${surnameValue}_${firstnameValue}_${classValue}.pdf`;
+  doc.save(filename);
+  showToast('✓ PDF downloaded!');
+}
+
+function sectionHeader(doc, title, y, gold, olive) {
+  doc.setFillColor(...olive);
+  doc.rect(14, y-5, doc.internal.pageSize.width-28, 7, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text(title, 17, y);
+}
+
+// ──────────────────────────────────────────
+// Toast
+// ──────────────────────────────────────────
+let toastTimer;
+function showToast(msg, warn=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = warn ? '#7a2323' : '';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ──────────────────────────────────────────
+// Init
+// ──────────────────────────────────────────
+window.onload = function() {
+  document.getElementById('learner-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('guardian-date').value = new Date().toISOString().split('T')[0];
+  initializeSchoolListener();
+};
+</script>
+</body>
+</html>
